@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Simple Chatroom</title>
+  <style>
+    body { font-family: Arial, sans-serif; background-color: #f4f4f4; }
+    #chat-container { width: 80%; max-width: 600px; margin: auto; padding: 20px; background: #fff; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+    #messages { max-height: 400px; overflow-y: scroll; margin-bottom: 10px; }
+    .message { margin-bottom: 15px; }
+    .message span { font-weight: bold; }
+    #username, #message { width: 80%; padding: 10px; margin: 5px; }
+    #send-btn { padding: 10px 20px; cursor: pointer; background-color: #007BFF; color: white; border: none; border-radius: 5px; }
+    #send-btn:hover { background-color: #0056b3; }
+  </style>
+</head>
+<body>
+
+<div id="chat-container">
+  <h2>Simple Chatroom</h2>
+  <div id="messages"></div>
+  <input type="text" id="username" placeholder="Enter your username" />
+  <textarea id="message" placeholder="Enter your message" rows="3"></textarea>
+  <button id="send-btn">Send</button>
+</div>
+
+<script>
+  // Function to fetch chat messages from Google Apps Script
+  async function getMessages() {
+    const response = await fetch('YOUR_GOOGLE_SCRIPT_URL/getMessages');
+    const messages = await response.json();
+    const messagesDiv = document.getElementById('messages');
+    messagesDiv.innerHTML = '';
+    messages.forEach(msg => {
+      const div = document.createElement('div');
+      div.classList.add('message');
+      div.innerHTML = `<span>${msg.username}:</span> ${msg.message} <small>(${new Date(msg.timestamp).toLocaleString()})</small>`;
+      messagesDiv.appendChild(div);
+    });
+  }
+
+  // Function to send a message to Google Apps Script
+  async function sendMessage() {
+    const username = document.getElementById('username').value;
+    const message = document.getElementById('message').value;
+
+    if (!username || !message) return;
+
+    await fetch('YOUR_GOOGLE_SCRIPT_URL/storeMessage', {
+      method: 'POST',
+      body: JSON.stringify({ username, message }),
+      headers: { 'Content-Type': 'application/json' }
+    });
+
+    document.getElementById('message').value = '';
+    getMessages(); // Refresh the chat window
+  }
+
+  // Event listener for the send button
+  document.getElementById('send-btn').addEventListener('click', sendMessage);
+
+  // Refresh messages on page load
+  getMessages();
+</script>
+
+</body>
+</html>
